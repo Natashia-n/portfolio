@@ -1,5 +1,5 @@
 # portfolio
-Showcasing my skills through a portfolio website.
+Showcasing my skills through a portfolio website.🎓
 
 ## Run locally
 

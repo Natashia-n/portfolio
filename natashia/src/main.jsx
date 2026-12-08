@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight, Github, Linkedin, Mail, Menu, X, Download,
   Code2, Database, Server, Smartphone, Users, Terminal,
-  ExternalLink, ChevronRight
+  ExternalLink, ChevronRight, ChevronLeft, Award
 } from "lucide-react";
 import "./styles.css";
+// Adds your site's base path (e.g. /portfolio/) to files in the public folder
+const asset = (path) => `${import.meta.env.BASE_URL}${path}`;
 
 //==============================SECTION : PROJECTS========================================================//
 const projects = [
@@ -26,6 +28,15 @@ const projects = [
       "A PostgreSQL financial data platform powered by Python ETL pipelines for generating, transforming, validating and loading realistic financial data.",
     tech: ["Python", "PostgreSQL", "SQL", "ETL", "Faker"],
     tags: ["Data", "Backend"],
+  },
+
+  {
+    title: "Vehicle Acquisition Propensity Model",
+    category: "Data",
+    description:
+      "A machine learning pipeline built for the Motus Xponential Hackathon that predicts vehicle acquisition propensity using LightGBM classifiers with calibrated probabilities. Placed in the top 9.",
+    tech: ["Python", "LightGBM", "Machine Learning"],
+    tags: ["Data", "Hackathon"],
   },
 
   {
@@ -50,40 +61,125 @@ const projects = [
 const experience = [
   {
     year: "2026",
-    role: "Student Assistant — Computer Science 1A",
+    role: "Student Assistant — Computer Science 1",
     org: "University of Johannesburg",
-    text: "Supporting first-year students with C++ programming, problem solving and foundational computer science concepts.",
+    text: "Supported first-year students with C++ programming, debugging, problem solving and foundational computer science concepts.",
   },
   {
     year: "2026",
     role: "UJDevSoc — Secretary & Community Involvement",
     org: "University of Johannesburg",
-    text: "Contributing to developer-community activities, event planning, sponsorship outreach, and administration.",
+    text: "Contributed to developer-community activities, event planning, sponsorship outreach, and administration.",
   },
   {
     year: "2026",
     role: "UJ Marshal",
     org: "University of Johannesburg",
-    text: "Taking on a university community role that strengthened responsibility, communication and teamwork.",
+    text: "Took on a university community role that strengthened responsibility, communication and teamwork.",
   },
 ];
 
 const skillGroups = [
   { icon: Code2, title: "Languages", items: ["Python", "Java", "C++", "C#", "JavaScript", "SQL", "VB.NET"] },
   { icon: Code2, title: "Frontend", items: ["React", "React Native", "HTML", "CSS"] },
-  { icon: Server, title: "Backend", items: ["FastAPI"] },
+  { icon: Server, title: "Backend", items: ["FastAPI", "REST APIs"] },
   { icon: Database, title: "Data", items: ["PostgreSQL", "SQLite", "MySQL", "ETL"] },
-  { icon: Terminal, title: "Tools", items: ["Git", "GitHub", "VS Code", "Visual Studio", "Android Studio"] },
-  { icon: Smartphone, title: "Other", items: ["Data structures", "OOP", "Software Engineering"] },
+  { icon: Terminal, title: "Tools", items: ["Git", "GitHub", "GitHub Actions", "VS Code", "Visual Studio", "Android Studio", "Expo / EAS Build"] },
+  { icon: Smartphone, title: "Other", items: ["Data structures", "OOP", "Software Engineering", "UML & SDLC", "Machine learning"] },
 ];
+
+//==============================SECTION : CERTIFICATIONS==================================================//
+const certifications = [
+  {
+    title: "SQL & Business Analysis Trainee",
+    issuer: "Signature Academy",
+    date: "Nov 2026",
+    type: "Certificate",
+    description: "Fundamental training in SQL, business analysis and reporting.",
+    image: asset("certificates/SBS.png"),
+  },
+  {
+    title: "Artificial Intelligence in the 4IR",
+    issuer: "University of Johannesburg",
+    date: "",
+    type: "Short Learning Programme",
+    description: "A short learning programme on artificial intelligence and the Fourth Industrial Revolution.",
+    image: asset("certificates/4IR.jpg"),
+  },
+  {
+    title: "AI Agents for Beginners",
+    issuer: "",
+    date: "",
+    type: "Short Course",
+    description: "An introductory short course on building and understanding AI agents.",
+    image: asset("certificates/AI_agents.jpg"),
+  },
+  {
+    title: "Motus Xponential Hackathon",
+    issuer: "Motus",
+    date: "2026",
+    type: "Certificate of Participation",
+    description: "Placed in the top 9 with a vehicle acquisition propensity model.",
+    image: asset("certificates/motus.jpg"),
+  },
+  {
+    title: "Tutor, Level 1",
+    issuer: "University of Johannesburg",
+    date: "2026",
+    type: "Level 1 Tutor Certificate",
+    description: "Awarded for completing level 1 tutoring responsibilities.",
+    image: asset("certificates/tutor.jpg"),
+  },
+];
+
+// Shows the certificate picture, or a placeholder until the file exists.
+function CertImage({ src, title, onOpen }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <div className="cert-placeholder">
+        <Award size={28} />
+        <span>Certificate image coming soon</span>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className="cert-image-btn"
+      onClick={() => onOpen({ src, title })}
+      aria-label={`View ${title} certificate larger`}
+    >
+      <img src={src} alt={`${title} certificate`} loading="lazy" onError={() => setFailed(true)} />
+    </button>
+  );
+}
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState("All");
+  const [activeCert, setActiveCert] = useState(null);
+
+  // Horizontal certificates slideshow
+  const certTrack = useRef(null);
+  const scrollCerts = (direction) => {
+    const track = certTrack.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * track.clientWidth * 0.8, behavior: "smooth" });
+  };
 
   useEffect(() => {
     document.documentElement.style.scrollBehavior = "smooth";
   }, []);
+
+  useEffect(() => {
+    if (!activeCert) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setActiveCert(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeCert]);
 
   const filtered = filter === "All"
     ? projects
@@ -101,10 +197,10 @@ function App() {
         </a>
 
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
-          {["About", "Projects", "Experience", "Skills", "Contact"].map((item) => (
+          {["About", "Projects", "Experience", "Skills", "Certifications", "Contact"].map((item) => (
             <a key={item} href={`#${item.toLowerCase()}`} onClick={closeMenu}>{item}</a>
           ))}
-          <a className="nav-resume" href="/Sithole_NN.pdf" target="_blank" onClick={closeMenu}>Resume <ArrowUpRight size={15} /></a>
+       
         </nav>
 
         <button className="menu-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">
@@ -116,9 +212,9 @@ function App() {
         <section id="home" className="hero section">
           <div className="hero-copy">
             <div className="eyebrow"><span className="pulse" /> OPEN TO WORK</div>
-            <h1>Building software<br /><span className="gradient-text">for real problems.</span></h1>
+           <h1>Graduate software engineer | developer<br /><span className="gradient-text">building reliable applications.</span></h1>
             <p className="hero-sub">
-              Final-year Computer Science Student at the University of Johannesburg,
+              BSc IT graduate in Computer Science and Informatics from the University of Johannesburg,
               building practical applications across full-stack development, mobile,
               backend systems and data.
             </p>
@@ -149,18 +245,18 @@ function App() {
                 <div className="indent2"><span className="muted">05</span> <span className="green">'React'</span>, <span className="green">'Python'</span>,</div>
                 <div className="indent2"><span className="muted">06</span> <span className="green">'FastAPI'</span>, <span className="green">'PostgreSQL'</span></div>
                 <div className="indent"><span className="muted">07</span> ],</div>
-                <div className="indent"><span className="muted">08</span> currently: <span className="green">'building'</span></div>
+                <div className="indent"><span className="muted">08</span> status: <span className="green">'graduate, open to work'</span></div>
                 <div><span className="muted">09</span> {"}"};</div>
                 <div className="terminal-command"><span className="blue">➜</span> <span>./build --something-useful</span><span className="cursor">▋</span></div>
               </div>
             </div>
-            <div className="float-card card-one"><span>PROJECTS</span><strong>04+</strong></div>
+            <div className="float-card card-one"><span>PROJECTS</span><strong>05+</strong></div>
             <div className="float-card card-two"><span>FOCUS</span><strong>BUILD → SOLVE</strong></div>
           </div>
         </section>
 
         <section className="status-strip">
-          <div><span className="status-dot" /> FINAL-YEAR COMPUTER SCIENCE</div>
+          <div><span className="status-dot" /> BSc IT GRADUATE · 2026</div>
           <div>UNIVERSITY OF JOHANNESBURG</div>
           <div>FULL-STACK · DATA · MOBILE</div>
         </section>
@@ -173,22 +269,22 @@ function App() {
             </div>
             <div className="about-copy">
               <p className="lead">
-                I'm a final-year Computer Science student who enjoys turning ideas into
+                I'm a recent BSc IT graduate in Computer Science and Informatics who enjoys turning ideas into
                 working software — and figuring things out when the software refuses to work.
               </p>
               <p>
                 My work has taken me from C++ data structures and socket programming to
-                React applications, Fast APIs, React Native mobile development, PostgreSQL
-                ETL pipelines.
+                React applications, FastAPIs, React Native mobile development, PostgreSQL
+                ETL pipelines and a top 9 machine learning entry at the Motus Xponential Hackathon.
               </p>
               <p>
                 Alongside building software, I've grown through team projects, student
-                leadership and assisting first-year students. I'm interested in opportunities
-                where I can keep learning while contributing to meaningful products.
+                leadership and assisting first-year students. I'm now looking for a graduate
+                programme or entry-level role where I can keep learning while contributing to meaningful products.
               </p>
               <div className="about-stats">
-                <div><strong>03</strong><span>Final year</span></div>
-                <div><strong>04+</strong><span>Projects</span></div>
+                <div><strong>2026</strong><span>Graduated</span></div>
+                <div><strong>05+</strong><span>Projects</span></div>
                 <div><strong>06+</strong><span>Technical areas</span></div>
               </div>
             </div>
@@ -202,7 +298,7 @@ function App() {
               [Code2, "Full-Stack Applications", "React interfaces backed by Python with FastAPIs, authentication and databases."],
               [Server, "Backend & APIs", "Application logic, Fast APIs, authentication and integration."],
               [Smartphone, "Mobile Experiences", "Cross-platform applications with React Native and Expo."],
-              [Database, "Data Systems", "PostgreSQL, SQLite, SQL modelling and Python ETL pipelines."],
+              [Database, "Data Systems", "PostgreSQL, SQLite, SQL modelling, Python ETL pipelines and machine learning."],
             ].map(([Icon, title, text]) => (
               <div className="build-card" key={title}>
                 <div className="icon-box"><Icon size={21} /></div>
@@ -259,7 +355,7 @@ function App() {
                 employers and opportunities into one platform.
               </p>
               <div className="case-tags">
-                {["React", "React Native", "FastAPi", "SQLite", "Python", "Git/Git Hub"].map(t => <span key={t}>{t}</span>)}
+                {["React", "React Native", "FastAPI", "SQLite", "Python", "Git/GitHub"].map(t => <span key={t}>{t}</span>)}
               </div>
               <a className="text-link" href="#contact">Discuss the project <ArrowUpRight size={17} /></a>
             </div>
@@ -338,18 +434,55 @@ function App() {
             <div className="edu-meta">
               <strong>NQF Level 7</strong>
               <span>360 Credits</span>
-              <span>Final Year · 2026</span>
+              <span>Graduated · 2026</span>
+              <span>UJENIUS · Academic top 1% (2024)</span>
             </div>
+          </div>
+        </section>
+
+        <section className="section certifications" id="certifications">
+          <div className="section-label">09 / CERTIFICATIONS</div>
+          <div className="section-heading compact">
+            <h2>Certificates<br /><span className="muted-text">& awards.</span></h2>
+          </div>
+
+          <div className="cert-slider">
+            <button type="button" className="cert-arrow prev" onClick={() => scrollCerts(-1)} aria-label="Previous certificates">
+              <ChevronLeft size={22} />
+            </button>
+
+            <div className="cert-grid" ref={certTrack} tabIndex={0} role="region" aria-label="Certificates">
+              {certifications.map((cert) => (
+                <article className="cert-card" key={cert.title}>
+                  <CertImage src={cert.image} title={cert.title} onOpen={setActiveCert} />
+                  <div className="cert-body">
+                    <span className="cert-type">{cert.type}</span>
+                    <h3>{cert.title}</h3>
+                    {(cert.issuer || cert.date) && (
+                      <div className="cert-meta">
+                        {cert.issuer && <span>{cert.issuer}</span>}
+                        {cert.date && <span>{cert.date}</span>}
+                      </div>
+                    )}
+                    {cert.description && <p>{cert.description}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <button type="button" className="cert-arrow next" onClick={() => scrollCerts(1)} aria-label="Next certificates">
+              <ChevronRight size={22} />
+            </button>
           </div>
         </section>
 
         <section className="section contact" id="contact">
           <div className="contact-box">
-            <div className="section-label">09 / CONTACT</div>
+            <div className="section-label">10 / CONTACT</div>
             <h2>Let's <br /><span className="gradient-text">Connect.</span></h2>
             <p>
-              Looking for a graduate developer, collaborator or someone who enjoys
-              working with technology?
+              Recent graduate open to graduate programmes and entry-level roles in software
+              development, data and business analysis — available to start immediately.
             </p>
             <div className="contact-actions">
               <a className="btn btn-primary" href="mailto:sitholenkoka@gmail.com">Email me <Mail size={18} /></a>
@@ -360,9 +493,18 @@ function App() {
         </section>
       </main>
 
+      {activeCert && (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${activeCert.title} certificate`} onClick={() => setActiveCert(null)}>
+          <button type="button" className="lightbox-close" aria-label="Close" onClick={() => setActiveCert(null)}>
+            <X size={22} />
+          </button>
+          <img src={activeCert.src} alt={`${activeCert.title} certificate`} onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
+
       <footer>
         <div className="footer-brand">NATASHIA<span className="accent">.</span></div>
-        <span> Developer · Johannesburg</span>
+        <span> Graduate Developer · Johannesburg</span>
         <span>© 2026</span>
       </footer>
     </div>
